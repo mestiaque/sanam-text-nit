@@ -4375,14 +4375,14 @@ class AdminController extends Controller
         $divisions = Attribute::latest()->filterBy('divisions')->where('status','<>','temp')->get(['id', 'name']);
         $sections = Attribute::latest()->filterBy('sections')->where('status','<>','temp')->get(['id', 'name']);
         $empTypes = Attribute::latest()->filterBy('employee_type')->where('status','<>','temp')->get(['id', 'name']);
-        $shifts = Shift::latest()->get(['id', 'name_of_shift']);
+        // $shifts = Shift::latest()->get(['id', 'name_of_shift']);
 
         $departmentsMap = $departments->pluck('name', 'id');
         $designationsMap = $designations->pluck('name', 'id');
         $divisionsMap = $divisions->pluck('name', 'id');
         $sectionsMap = $sections->pluck('name', 'id');
         $empTypesMap = $empTypes->pluck('name', 'id');
-        $shiftsMap = $shifts->pluck('name_of_shift', 'id');
+        // $shiftsMap = $shifts->pluck('name_of_shift', 'id');
 
         // Bulk Actions
         if ($r->action) {
@@ -4432,6 +4432,7 @@ class AdminController extends Controller
             ->where(function ($q) use ($r) {
                 if ($r->search) {
                     $q->where('name', 'LIKE', '%' . $r->search . '%')
+                    ->orWhere('username', 'LIKE', '%' . $r->search . '%')
                     ->orWhere('email', 'LIKE', '%' . $r->search . '%')
                     ->orWhere('mobile', 'LIKE', '%' . $r->search . '%')
                     ->orWhere('employee_id', 'LIKE', '%' . $r->search . '%');
@@ -4510,13 +4511,11 @@ class AdminController extends Controller
                 'divisions',
                 'sections',
                 'empTypes',
-                'shifts',
                 'departmentsMap',
                 'designationsMap',
                 'divisionsMap',
                 'sectionsMap',
                 'empTypesMap',
-                'shiftsMap'
             ));
         }
     }
@@ -4566,28 +4565,33 @@ class AdminController extends Controller
 
                 $r->validate([
                     'name' => 'required|max:100',
+                    'username' => [
+                        'required',
+                        'string',
+                        'max:50',
+                        Rule::unique('users', 'username')->whereNull('deleted_at'),
+                    ],
+                    'password' => 'required|min:6|max:100',
                     'email' => [
                         'nullable',
                         'email',
                         'max:100',
                         Rule::unique('users', 'email')->whereNull('deleted_at'),
-                        'required_without:mobile',
                     ],
                     'mobile' => [
                         'nullable',
                         'max:20',
                         Rule::unique('users', 'mobile')->whereNull('deleted_at'),
-                        'required_without:email',
                     ],
                 ]);
 
-                $password = Str::random(8);
                 $user = new User();
                 $user->name          = $r->name;
+                $user->username      = $r->username;
                 $user->mobile        = $r->mobile;
                 $user->email         = $r->email;
-                $user->password_show = $password;
-                $user->password      = Hash::make($password);
+                $user->password_show = $r->password;
+                $user->password      = Hash::make($r->password);
                 $user->status        = 1;
 
                 $user->setTypes('customer'); // if you already have setTypes method
@@ -4625,6 +4629,12 @@ class AdminController extends Controller
                         $r->validate([
                             'name' => 'required|max:100',
                             'bn_name' => 'nullable|max:100',
+                            'username' => [
+                                'nullable',
+                                'string',
+                                'max:50',
+                                Rule::unique('users', 'username')->ignore($user->id)->whereNull('deleted_at'),
+                            ],
                             'employee_id' => [
                                 'nullable',
                                 'max:50',
@@ -4651,6 +4661,7 @@ class AdminController extends Controller
                         $user->employee_id = $r->employee_id;
                         $user->name = $r->name;
                         $user->bn_name = $r->bn_name;
+                        $user->username = $r->username;
                         $user->email = $r->email;
                         $user->mobile = $r->mobile;
 
@@ -4792,7 +4803,7 @@ class AdminController extends Controller
                 $lines         = Attribute::latest()->filterBy('line_number')->where('status', '<>', 'temp')->get();
                 $sections      = Attribute::latest()->filterBy('sections')->where('status', '<>', 'temp')->get();
                 $emp_types     = Attribute::latest()->where('type', 16)->where('status', '<>', 'temp')->get();
-                $shifts        = Shift::latest()->get();
+                // $shifts        = Shift::latest()->get();
 
                 $roles =Permission::latest()->where('status','active')->get();
 
@@ -4898,14 +4909,14 @@ class AdminController extends Controller
         $divisions = Attribute::latest()->filterBy('divisions')->where('status','<>','temp')->get(['id', 'name']);
         $sections = Attribute::latest()->filterBy('sections')->where('status','<>','temp')->get(['id', 'name']);
         $empTypes = Attribute::latest()->filterBy('employee_type')->where('status','<>','temp')->get(['id', 'name']);
-        $shifts = Shift::latest()->get(['id', 'name_of_shift']);
+        // $shifts = Shift::latest()->get(['id', 'name_of_shift']);
 
         $departmentsMap = $departments->pluck('name', 'id');
         $designationsMap = $designations->pluck('name', 'id');
         $divisionsMap = $divisions->pluck('name', 'id');
         $sectionsMap = $sections->pluck('name', 'id');
         $empTypesMap = $empTypes->pluck('name', 'id');
-        $shiftsMap = $shifts->pluck('name_of_shift', 'id');
+        // $shiftsMap = $shifts->pluck('name_of_shift', 'id');
 
         // Bulk Actions
         if ($r->action) {
@@ -5033,13 +5044,13 @@ class AdminController extends Controller
                 'divisions',
                 'sections',
                 'empTypes',
-                'shifts',
+                // 'shifts',
                 'departmentsMap',
                 'designationsMap',
                 'divisionsMap',
                 'sectionsMap',
                 'empTypesMap',
-                'shiftsMap'
+                // 'shiftsMap'
             ));
         }
     }
@@ -5337,11 +5348,11 @@ class AdminController extends Controller
                 $lines         = Attribute::latest()->filterBy('line_number')->where('status', '<>', 'temp')->get();
                 $sections      = Attribute::latest()->filterBy('sections')->where('status', '<>', 'temp')->get();
                 $emp_types     = Attribute::latest()->where('type', 16)->where('status', '<>', 'temp')->get();
-                $shifts        = Shift::latest()->get();
+                // $shifts        = Shift::latest()->get();
 
                 $roles =Permission::latest()->where('status','active')->get();
 
-                return view(adminTheme().'users.customers.editUser', compact('user','departments','designations','divisions','grades','lines','sections','shifts','roles', 'emp_types'));
+                return view(adminTheme().'users.customers.editUser', compact('user','departments','designations','divisions','grades','lines','sections','roles', 'emp_types'));
 
             }
 

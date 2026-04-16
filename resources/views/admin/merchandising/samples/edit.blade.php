@@ -27,6 +27,12 @@
         </ol>
     </div>
 
+    <div class="mb-3 text-right">
+        <a href="{{ route('admin.orderDetailsAction', ['create', 'sample_id' => $sample->id]) }}" class="btn btn-primary btn-sm">
+            <i class="bx bx-transfer"></i> Convert To Order
+        </a>
+    </div>
+
     <div class="card mb-30">
         {{-- <div class="card-header">
             <h3>Sample #<span class="text-primary">{{ $sample->id }}</span></h3>

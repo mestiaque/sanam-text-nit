@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use App\Models\BudgetPrintEmbroidery;
+use App\Models\CreditorBill;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -982,6 +983,53 @@ class MerchandisingController extends Controller
         * CREATE TEMP ORDER
         * ---------------------------------------------------------------------*/
         if ($action == 'create') {
+            // Convert an existing sample to order details with auto-filled core fields.
+            if ($r->filled('sample_id')) {
+                $sample = Sample::with(['buyer', 'merchant', 'items'])->find($r->sample_id);
+
+                if (!$sample) {
+                    session()->flash('error', 'Sample not found for conversion.');
+                    return redirect()->route('admin.samples');
+                }
+
+                $orderDetails = OrderDetail::create([
+                    'status'        => 'temp',
+                    'created_by'    => Auth::id(),
+                    'buyer_id'      => $sample->buyer_id,
+                    'buyer_name'    => $sample->buyer_name ?: ($sample->buyer->name ?? null),
+                    'merchant_id'   => $sample->merchant_id,
+                    'merchant_name' => $sample->merchant_name ?: ($sample->merchant->name ?? null),
+                    'company_name'  => $sample->buyer->company_name ?? null,
+                    'style_no'      => $sample->style,
+                    'order_no'      => $sample->getOrderNumber(),
+                    'total_qty'     => $sample->items->sum('quantity') ?? 0,
+                ]);
+
+                if ($sample->items->count()) {
+                    foreach ($sample->items as $sampleItem) {
+                        OrderDetailItem::create([
+                            'order_detail_id' => $orderDetails->id,
+                            'item_name'       => $sampleItem->item_name,
+                            'color_name'      => $sampleItem->color,
+                            'qty'             => $sampleItem->quantity ?? 0,
+                            'gsm'             => $sampleItem->gsm,
+                            'composition'     => $sampleItem->composition,
+                            'order_no'        => $orderDetails->order_no,
+                            'style_no'        => $orderDetails->style_no,
+                        ]);
+                    }
+                } else {
+                    OrderDetailItem::create([
+                        'order_detail_id' => $orderDetails->id,
+                        'order_no'        => $orderDetails->order_no,
+                        'style_no'        => $orderDetails->style_no,
+                    ]);
+                }
+
+                session()->flash('success', 'Sample converted to order details successfully.');
+                return redirect()->route('admin.orderDetailsAction', ['edit', $orderDetails->id]);
+            }
+
             $orderDetails = OrderDetail::where('status', 'temp')
                 ->where('created_by', Auth::id())
                 ->first();
@@ -2156,5 +2204,161 @@ class MerchandisingController extends Controller
     ///////////////////////////////////
     // BUDGET MODULE ENDS HERE //
     ///////////////////////////////////
+
+    // ========================================
+    // REPORT: BUYER WISE STATEMENT
+    // ========================================
+    public function buyerStatement(Request $r)
+    {
+        $query = User::where('buyer', true)->whereIn('status', [0, 1]);
+
+        // Search
+        if ($r->search) {
+            $query->where(function($q) use ($r){
+                $q->where('name', 'LIKE', "%{$r->search}%")
+                  ->orWhere('email', 'LIKE', "%{$r->search}%")
+                  ->orWhere('company_name', 'LIKE', "%{$r->search}%");
+            });
+        }
+
+        $buyers = $query->get();
+
+        // Build statement data
+        $statement = [];
+        foreach ($buyers as $buyer) {
+            $orders = OrderDetail::where('buyer_id', $buyer->id)
+                ->when($r->startDate, function($q) use ($r){
+                    $q->whereDate('created_at', '>=', $r->startDate);
+                })
+                ->when($r->endDate, function($q) use ($r){
+                    $q->whereDate('created_at', '<=', $r->endDate);
+                })
+                ->get();
+
+            if ($orders->count() > 0) {
+                $totalQty = $orders->sum('total_qty');
+                $totalBill = $orders->sum('total_bill');
+
+                $statement[] = [
+                    'buyer_id' => $buyer->id,
+                    'buyer_name' => $buyer->name,
+                    'company_name' => $buyer->company_name,
+                    'email' => $buyer->email,
+                    'country' => $buyer->country_text,
+                    'orders_count' => $orders->count(),
+                    'total_qty' => $totalQty,
+                    'total_bill' => $totalBill,
+                    'orders' => $orders,
+                ];
+            }
+        }
+
+        return view(adminTheme().'merchandising.reports.buyerStatement', compact('statement', 'buyers'));
+    }
+
+    // ========================================
+    // REPORT: SUPPLIER/CREDITOR WISE STATEMENT
+    // ========================================
+    public function supplierStatement(Request $r)
+    {
+        $query = User::where('supplier', true)->whereIn('status', [0, 1]);
+
+        // Search
+        if ($r->search) {
+            $query->where(function($q) use ($r){
+                $q->where('name', 'LIKE', "%{$r->search}%")
+                  ->orWhere('email', 'LIKE', "%{$r->search}%")
+                  ->orWhere('company_name', 'LIKE', "%{$r->search}%");
+            });
+        }
+
+        $suppliers = $query->get();
+
+        // Build statement data
+        $statement = [];
+        foreach ($suppliers as $supplier) {
+            $bills = CreditorBill::where('creditor_id', $supplier->id)
+                ->when($r->startDate, function($q) use ($r){
+                    $q->whereDate('created_at', '>=', $r->startDate);
+                })
+                ->when($r->endDate, function($q) use ($r){
+                    $q->whereDate('created_at', '<=', $r->endDate);
+                })
+                ->get();
+
+            if ($bills->count() > 0) {
+                $totalAmount = $bills->sum('amount');
+
+                $statement[] = [
+                    'supplier_id' => $supplier->id,
+                    'supplier_name' => $supplier->name,
+                    'company_name' => $supplier->company_name,
+                    'email' => $supplier->email,
+                    'country' => $supplier->country_text,
+                    'bills_count' => $bills->count(),
+                    'total_amount' => $totalAmount,
+                    'bills' => $bills,
+                ];
+            }
+        }
+
+        return view(adminTheme().'merchandising.reports.supplierStatement', compact('statement', 'suppliers'));
+    }
+
+    // ========================================
+    // REPORT: MAIN ORDER RECORD
+    // ========================================
+    public function orderRecord(Request $r)
+    {
+        $query = OrderDetail::latest();
+
+        // Search
+        if ($r->search) {
+            $query->where(function($q) use ($r){
+                $q->where('order_no', 'LIKE', "%{$r->search}%")
+                  ->orWhere('buyer_name', 'LIKE', "%{$r->search}%")
+                  ->orWhere('merchant_name', 'LIKE', "%{$r->search}%")
+                  ->orWhere('style_no', 'LIKE', "%{$r->search}%");
+            });
+        }
+
+        // Filter by buyer
+        if ($r->buyer_id) {
+            $query->where('buyer_id', $r->buyer_id);
+        }
+
+        // Filter by merchant
+        if ($r->merchant_id) {
+            $query->where('merchant_id', $r->merchant_id);
+        }
+
+        // Filter by status
+        if ($r->status) {
+            $query->where('status', $r->status);
+        }
+
+        // Date range
+        if ($r->startDate) {
+            $query->whereDate('created_at', '>=', $r->startDate);
+        }
+        if ($r->endDate) {
+            $query->whereDate('created_at', '<=', $r->endDate);
+        }
+
+        $orders = $query->paginate(25)->appends($r->all());
+
+        // Get filter data
+        $buyers = User::where('buyer', true)->whereIn('status', [0,1])->select(['id', 'name'])->get();
+        $merchants = User::where('merchandiser', true)->whereIn('status', [0,1])->select(['id', 'name'])->get();
+
+        // Calculate totals
+        $totals = [
+            'total_orders' => OrderDetail::count(),
+            'total_qty' => OrderDetail::sum('total_qty'),
+            'total_bill' => OrderDetail::sum('total_bill'),
+        ];
+
+        return view(adminTheme().'merchandising.reports.orderRecord', compact('orders', 'buyers', 'merchants', 'totals'));
+    }
 
 }

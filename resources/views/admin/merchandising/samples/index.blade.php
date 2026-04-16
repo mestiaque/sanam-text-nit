@@ -131,6 +131,18 @@ $rows = $samples->map(function($s){
         'received' => $s?->received_at?->format('d.m.Y') ?? '--',
         'delivery' => $s?->delivery_at?->format('d.m.Y') ?? '--',
         'status' => $statusHtml,
+        'actions' => [
+            [
+                'tag' => 'a',
+                'href' => route('admin.orderDetailsAction', ['create', 'sample_id' => $s->id]),
+                'label' => '<i class="bx bx-transfer mr-1"></i> Convert To Order',
+            ],
+            [
+                'tag' => 'a',
+                'href' => route('admin.samplesAction',['view',$s->id]),
+                'label' => '<i class="bx bx-show mr-1"></i> View Sample',
+            ],
+        ],
         'view' => can('samples.view') ? route('admin.samplesAction',['view',$s->id]) : '',
         'edit' => can('samples.edit') ? route('admin.samplesAction',['edit',$s->id]) : '',
         'delete' => can('samples.delete') ? route('admin.samplesAction',['delete',$s->id]) : '',

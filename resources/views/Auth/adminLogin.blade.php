@@ -24,7 +24,7 @@
                         <form action="#" method="post">
                             @csrf
                             <div class="form-group">
-                                <input type="text" class="form-control" name="user" placeholder="Email or Mobile" value="{{ old('user') }}" required />
+                                <input type="text" class="form-control" name="user" placeholder="Username, Email or Phone" value="{{ old('user') }}" required />
                                 <span class="label-title"><i class='bx bx-user'></i></span>
 
                                 @if($errors->has('user'))
@@ -54,7 +54,6 @@
          <!-- End Login Area -->
 @endsection
 @push('js') @endpush
-
 
 
 

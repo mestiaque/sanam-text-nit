@@ -35,6 +35,7 @@ class User extends Authenticatable
     protected $fillable = [
         'permission_id',
         'name',
+        'username',
         'bn_name',
         'email',
         'mobile',

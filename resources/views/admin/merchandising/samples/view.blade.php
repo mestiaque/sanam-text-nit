@@ -19,6 +19,11 @@
             <li class="item">View Sample</li>
         </ol>
     </div>
+    <div class="mb-3 text-right">
+        <a href="{{ route('admin.orderDetailsAction', ['create', 'sample_id' => $sample->id]) }}" class="btn btn-primary btn-sm">
+            <i class="bx bx-transfer"></i> Convert To Order
+        </a>
+    </div>
     <div class="card mb-30">
         <div class="card-body">
             <div class="row">

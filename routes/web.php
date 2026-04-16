@@ -143,6 +143,12 @@ Route::group(['prefix' => 'admin', 'as' => 'admin.', 'middleware' => ['logUserAc
     Route::any('/samples/{action}/{id?}',[MerchandisingController::class,'samplesAction'])->name('samplesAction');
     Route::get('/order-details',[MerchandisingController::class,'orderDetails'])->name('orderDetails');
     Route::any('/order-details/{action}/{id?}',[MerchandisingController::class,'orderDetailsAction'])->name('orderDetailsAction');
+
+    // Reports
+    Route::get('/reports/buyer-statement',[MerchandisingController::class,'buyerStatement'])->name('buyerStatement');
+    Route::get('/reports/supplier-statement',[MerchandisingController::class,'supplierStatement'])->name('supplierStatement');
+    Route::get('/reports/order-record',[MerchandisingController::class,'orderRecord'])->name('orderRecord');
+
     Route::get('/proforma-invoice',[MerchandisingController::class,'proformaInvoice'])->name('proformaInvoice');
     Route::any('/proforma-invoice/{action}/{id?}',[MerchandisingController::class,'proformaInvoiceAction'])->name('proformaInvoiceAction');
     Route::get('/fabrications', [MerchandisingController::class, 'manageAttribute'])->defaults('type', 11)->defaults('view', 'fabrications')->name('fabrications');

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "398e9473f315147ed2bb3681abcf714b",
+    "content-hash": "9b0dafbc8132c4eced3c941dcf9e82e3",
     "packages": [
         {
             "name": "brick/math",
@@ -2079,56 +2079,6 @@
                 }
             ],
             "time": "2025-11-18T12:17:23+00:00"
-        },
-        {
-            "name": "mestiaque/hr",
-            "version": "dev-master",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/mestiaque/nit-erp-hr.git",
-                "reference": "bf3459ec9117f9f6eac45f672312d6582673e5e9"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/mestiaque/nit-erp-hr/zipball/bf3459ec9117f9f6eac45f672312d6582673e5e9",
-                "reference": "bf3459ec9117f9f6eac45f672312d6582673e5e9",
-                "shasum": ""
-            },
-            "default-branch": true,
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "ME\\Hr\\HrServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "ME\\Hr\\": "src/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "M. Estiaque Ahmed Khan",
-                    "email": "info@mestiaque.com",
-                    "homepage": "https://mestiaque.com"
-                }
-            ],
-            "description": "Hr module for Laravel (by M. Estiaque Ahmed Khan)",
-            "keywords": [
-                "Estiaque",
-                "Hr",
-                "Laravel"
-            ],
-            "support": {
-                "source": "https://github.com/mestiaque/nit-erp-hr/tree/master",
-                "issues": "https://github.com/mestiaque/nit-erp-hr/issues"
-            },
-            "time": "2026-04-09T13:41:56+00:00"
         },
         {
             "name": "monolog/monolog",
@@ -8528,7 +8478,6 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "mestiaque/hr": 20,
         "mshadydev/zkteco-php": 20
     },
     "prefer-stable": true,

@@ -23,6 +23,7 @@ use App\Models\SocialIdentity;
 use App\Mail\passwordResetVerify;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class AuthController extends Controller
 {
@@ -60,7 +61,16 @@ class AuthController extends Controller
 
             $remember_me  = ( !empty( $r->remember ) )? TRUE : FALSE;
 
-            $user =User::where('mobile',$r->user)->orWhere('email',$r->user)->first();
+            $loginInput = trim((string) $r->user);
+            $userQuery = User::query()
+                ->where('mobile', $loginInput)
+                ->orWhere('email', $loginInput);
+
+            if (Schema::hasColumn('users', 'username')) {
+                $userQuery->orWhere('username', $loginInput);
+            }
+
+            $user = $userQuery->first();
 
             if($user){
                 if(Hash::check($r->password, $user->password)){

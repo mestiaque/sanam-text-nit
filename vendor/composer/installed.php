@@ -3,7 +3,7 @@
         'name' => 'laravel/laravel',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'f3ff038b3a64f784b659e3ef65791d23954c90a6',
+        'reference' => 'f7766d4b298b4a8b084f53846b1824e6494f2b38',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -394,7 +394,7 @@
         'laravel/laravel' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'f3ff038b3a64f784b659e3ef65791d23954c90a6',
+            'reference' => 'f7766d4b298b4a8b084f53846b1824e6494f2b38',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -524,17 +524,6 @@
             'type' => 'library',
             'install_path' => __DIR__ . '/../league/uri-interfaces',
             'aliases' => array(),
-            'dev_requirement' => false,
-        ),
-        'mestiaque/hr' => array(
-            'pretty_version' => 'dev-master',
-            'version' => 'dev-master',
-            'reference' => 'bf3459ec9117f9f6eac45f672312d6582673e5e9',
-            'type' => 'library',
-            'install_path' => __DIR__ . '/../mestiaque/hr',
-            'aliases' => array(
-                0 => '9999999-dev',
-            ),
             'dev_requirement' => false,
         ),
         'mockery/mockery' => array(

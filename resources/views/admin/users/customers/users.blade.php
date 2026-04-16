@@ -125,7 +125,7 @@
                                 <label for="" class="mb-0">Search</label>
                                 <div class="input-group">
                                     <div class="d-flex w-100">
-                                        <input type="text" name="search" value="{{request()->search?:''}}" placeholder="User Name, Email, Mobile, Employee ID" class="form-control form-control-sm {{$errors->has('search')?'error':''}}" />
+                                        <input type="text" name="search" value="{{request()->search?:''}}" placeholder="User Name, Username, Email, Mobile, Employee ID" class="form-control form-control-sm {{$errors->has('search')?'error':''}}" />
                                         <button type="submit" class="btn btn-success btn-sm rounded-0">Search</button>
                                     </div>
                                 </div>
@@ -359,15 +359,33 @@
 		 </button>
 	   </div>
 	   <div class="modal-body">
-	   		<div class="form-group">
-			 <label for="name">Name* </label>
+            <div class="form-group">
+                <label for="name">Name* </label>
              <div class="controls">
                  <input type="text" class="form-control form-control-sm {{$errors->has('name')?'error':''}}" name="name" placeholder="Enter Name" required="">
 				@if ($errors->has('name'))
 				<p style="color: red; margin: 0; font-size: 10px;">{{ $errors->first('name') }}</p>
 				@endif
-				</div>
-         	</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="username">Username* </label>
+                <div class="controls">
+                    <input type="text" class="form-control form-control-sm {{$errors->has('username')?'error':''}}" name="username" id="addUserUsername" placeholder="Enter Username" required>
+                    @if ($errors->has('username'))
+                    <p style="color: red; margin: 0; font-size: 10px;">{{ $errors->first('username') }}</p>
+                    @endif
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="password">Password* </label>
+                <div class="controls">
+                    <input type="password" class="form-control form-control-sm {{$errors->has('password')?'error':''}}" name="password" id="addUserPassword" placeholder="Enter Password" required>
+                    @if ($errors->has('password'))
+                    <p style="color: red; margin: 0; font-size: 10px;">{{ $errors->first('password') }}</p>
+                    @endif
+                </div>
+            </div>
              <div class="form-group">
                 <label for="name">Mobile </label>
 				<div class="controls">
@@ -386,9 +404,9 @@
 					@if ($errors->has('email'))
 					<p style="color: red; margin: 0; font-size: 10px;">{{ $errors->first('email') }}</p>
 					@endif
-				</div>
-                <small class="text-muted">Phone or Email যেকোনো একটা দিলেই হবে।</small>
-         	</div>
+                </div>
+                <small class="text-muted">Phone/Email optional. Login হবে username/email/phone + password দিয়ে।</small>
+             </div>
 	   </div>
 	   <div class="modal-footer">
 		 <button type="button" class="btn grey btn-outline-secondary" data-dismiss="modal">Close </button>
@@ -459,22 +477,7 @@ $(document).on('submit', '#AddUserForm', function (e) {
     // Allow normal loader behavior for valid submissions by default.
     $form.removeClass('no-loader');
 
-    const mobile = ($('#addUserMobile').val() || '').trim();
-    const email = ($('#addUserEmail').val() || '').trim();
-
-    if (!mobile && !email) {
-        e.preventDefault();
-        // Tell global submit-listener to skip loader for this blocked submit.
-        $form.addClass('no-loader');
-        if (typeof XLoader !== 'undefined' && XLoader && typeof XLoader.hide === 'function') {
-            XLoader.hide();
-        }
-        alert('Phone or Email যেকোনো একটি দিতে হবে।');
-        // Re-enable loader for future valid submits.
-        setTimeout(function () {
-            $form.removeClass('no-loader');
-        }, 0);
-    }
+    // Username and password are required by HTML `required` attributes.
 });
 </script>
 @endpush
